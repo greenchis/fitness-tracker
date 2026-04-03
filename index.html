@@ -7,204 +7,223 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  :root {
-    --bg: #0e0e0e;
-    --surface: #161616;
-    --surface2: #1e1e1e;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.12);
-    --text: #f0f0f0;
-    --muted: #888;
-    --accent: #c8f562;
-    --accent-dim: rgba(200,245,98,0.12);
-    --red: #ff5c5c;
-    --blue: #5ca8ff;
-    --purple: #a78bfa;
-    --radius: 12px;
-    --mono: 'DM Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+:root {
+  --bg: #0e0e0e;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --surface3: #252525;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f0;
+  --muted: #888;
+  --accent: #c8f562;
+  --accent-dim: rgba(200,245,98,0.1);
+  --red: #ff5c5c;
+  --blue: #5ca8ff;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+  --pink: #f472b6;
+  --radius: 12px;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
 
-  header {
-    border-bottom: 1px solid var(--border);
-    padding: 1.25rem 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky; top: 0;
-    background: rgba(14,14,14,0.92);
-    backdrop-filter: blur(12px);
-    z-index: 100;
-  }
-  .logo { font-family: var(--mono); font-size: 15px; color: var(--accent); letter-spacing: 0.05em; }
-  .logo span { color: var(--muted); }
-  .date-display { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0;
+  background: rgba(14,14,14,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.logo { font-family: var(--mono); font-size: 15px; color: var(--accent); letter-spacing: 0.05em; }
+.logo span { color: var(--muted); }
+.date-display { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 
-  .main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+.main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
 
-  .tabs {
-    display: flex; gap: 2px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 4px;
-    margin-bottom: 2rem;
-  }
-  .tab {
-    flex: 1; padding: 9px 12px;
-    font-family: var(--sans); font-size: 13px; font-weight: 500;
-    border: none; background: none; cursor: pointer;
-    color: var(--muted); border-radius: 9px;
-    transition: all 0.15s;
-  }
-  .tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
-  .tab:hover:not(.active) { color: var(--text); }
+.tabs {
+  display: flex; gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+}
+.tab {
+  flex: 1; padding: 9px 12px;
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  border: none; background: none; cursor: pointer;
+  color: var(--muted); border-radius: 9px;
+  transition: all 0.15s; white-space: nowrap; min-width: 80px;
+}
+.tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.tab:hover:not(.active) { color: var(--text); }
 
-  .section { display: none; }
-  .section.active { display: block; }
+.section { display: none; }
+.section.active { display: block; }
 
-  .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
-  .metric {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .metric::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: var(--accent-color, var(--accent));
-    opacity: 0.6;
-  }
-  .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-family: var(--mono); }
-  .metric-val { font-size: 28px; font-weight: 300; color: var(--text); font-family: var(--mono); }
-  .metric-unit { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+/* --- METRIC CARDS --- */
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+.metric {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem; position: relative; overflow: hidden;
+}
+.metric::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--accent-color, var(--accent)); opacity:0.6; }
+.metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-family: var(--mono); }
+.metric-val { font-size: 28px; font-weight: 300; color: var(--text); font-family: var(--mono); }
+.metric-unit { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
 
-  .form-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-  .form-title { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; font-family: var(--mono); }
-  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-  input[type=number], input[type=text], select, textarea {
-    background: var(--surface2);
-    border: 1px solid var(--border2);
-    border-radius: 8px;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 14px;
-    padding: 10px 12px;
-    width: 100%;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  select option { background: var(--surface2); }
-  textarea { resize: none; }
+/* --- FORM --- */
+.form-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+}
+.form-title { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; font-family: var(--mono); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+input[type=number], input[type=text], select, textarea {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text); font-family: var(--mono);
+  font-size: 14px; padding: 10px 12px; width: 100%; outline: none; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: none; }
 
-  .btn {
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-family: var(--mono);
-    font-size: 13px;
-    cursor: pointer;
-    border: 1px solid var(--border2);
-    background: none;
-    color: var(--text);
-    transition: all 0.15s;
-  }
-  .btn:hover { background: var(--surface2); }
-  .btn-accent {
-    background: var(--accent);
-    color: #0e0e0e;
-    border-color: var(--accent);
-    font-weight: 500;
-  }
-  .btn-accent:hover { opacity: 0.88; background: var(--accent); }
+.btn { padding: 10px 20px; border-radius: 8px; font-family: var(--mono); font-size: 13px; cursor: pointer; border: 1px solid var(--border2); background: none; color: var(--text); transition: all 0.15s; }
+.btn:hover { background: var(--surface2); }
+.btn-accent { background: var(--accent); color: #0e0e0e; border-color: var(--accent); font-weight: 500; }
+.btn-accent:hover { opacity: 0.88; background: var(--accent); }
 
-  .log-list { display: flex; flex-direction: column; gap: 8px; }
-  .log-entry {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1rem 1.25rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .log-vals { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  .log-notes { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .log-date { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+/* --- LOG ENTRIES --- */
+.log-entry {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-bottom: 8px;
+}
+.log-vals { font-family: var(--mono); font-size: 13px; color: var(--text); }
+.log-notes { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.log-date { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-  .badge {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-family: var(--mono);
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-left: 8px;
-  }
-  .badge-bjj { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
-  .badge-gym { background: rgba(200,245,98,0.1); color: var(--accent); border: 1px solid rgba(200,245,98,0.2); }
-  .badge-both { background: rgba(92,168,255,0.1); color: var(--blue); border: 1px solid rgba(92,168,255,0.2); }
-  .badge-rest { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border2); }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-family: var(--mono); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; margin-left: 8px; }
+.badge-bjj { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+.badge-gym { background: rgba(200,245,98,0.1); color: var(--accent); border: 1px solid rgba(200,245,98,0.2); }
+.badge-both { background: rgba(92,168,255,0.1); color: var(--blue); border: 1px solid rgba(92,168,255,0.2); }
+.badge-rest { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border2); }
 
-  .empty { text-align: center; padding: 3rem 0; color: var(--muted); font-size: 14px; font-family: var(--mono); }
+/* --- MUSCLE TAGS --- */
+.tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+.tag-chest { background: rgba(251,146,60,0.15); color: var(--orange); border: 1px solid rgba(251,146,60,0.25); }
+.tag-back { background: rgba(92,168,255,0.15); color: var(--blue); border: 1px solid rgba(92,168,255,0.25); }
+.tag-shoulders { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+.tag-biceps { background: rgba(200,245,98,0.12); color: var(--accent); border: 1px solid rgba(200,245,98,0.2); }
+.tag-triceps { background: rgba(244,114,182,0.15); color: var(--pink); border: 1px solid rgba(244,114,182,0.25); }
+.tag-legs { background: rgba(255,92,92,0.15); color: var(--red); border: 1px solid rgba(255,92,92,0.25); }
+.tag-glutes { background: rgba(255,92,92,0.1); color: #ff8a8a; border: 1px solid rgba(255,92,92,0.2); }
+.tag-core { background: rgba(251,146,60,0.1); color: #fbbf24; border: 1px solid rgba(251,146,60,0.2); }
+.tag-calves { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+.tag-forearms { background: rgba(156,163,175,0.15); color: #9ca3af; border: 1px solid rgba(156,163,175,0.25); }
+.tag-traps { background: rgba(96,165,250,0.15); color: #60a5fa; border: 1px solid rgba(96,165,250,0.25); }
+.tag-secondary { opacity: 0.6; }
 
-  .ai-section { display: flex; flex-direction: column; gap: 1rem; }
-  .upload-zone {
-    border: 1px dashed var(--border2);
-    border-radius: var(--radius);
-    padding: 2.5rem 2rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.15s;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
-  .upload-icon { font-size: 28px; margin-bottom: 8px; }
-  .preview-img { max-width: 100%; max-height: 220px; border-radius: var(--radius); display: block; border: 1px solid var(--border); }
-  .ai-result {
-    background: var(--surface2);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    font-size: 14px;
-    line-height: 1.75;
-    color: var(--text);
-    white-space: pre-wrap;
-    font-family: var(--sans);
-  }
-  .ai-result.loading { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+/* --- SEARCH --- */
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+.search-input { padding-left: 40px !important; }
+.search-results {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); overflow: hidden;
+  max-height: 320px; overflow-y: auto; display: none;
+  position: absolute; width: 100%; z-index: 50; top: calc(100% + 4px);
+}
+.search-results.visible { display: block; }
+.result-item { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.result-item:last-child { border-bottom: none; }
+.result-item:hover { background: var(--surface2); }
+.result-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.result-muscles { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 
-  .chart-section { margin-bottom: 2rem; }
-  .chart-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
-  .chart-wrap { position: relative; height: 180px; }
+/* --- EXERCISE CARD --- */
+.exercise-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; display: none;
+}
+.exercise-card.visible { display: block; }
+.ex-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.ex-name { font-size: 15px; font-weight: 500; }
+.ex-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
+.ex-clear:hover { color: var(--text); }
+.ex-muscle-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; margin-top: 10px; }
+.ex-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 12px 0; }
 
-  .section-log-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; margin-top: 1.5rem; }
+/* --- SETS --- */
+.sets-header { display: grid; grid-template-columns: 32px 1fr 1fr 1fr 32px; gap: 8px; padding: 0 4px; margin-bottom: 6px; }
+.sets-header span { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: center; }
+.set-row { display: grid; grid-template-columns: 32px 1fr 1fr 1fr 32px; gap: 8px; margin-bottom: 6px; align-items: center; }
+.set-num { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
+.set-input { text-align: center !important; padding: 8px 6px !important; }
+.set-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; text-align: center; width: 100%; }
+.set-del:hover { color: var(--red); }
+.btn-add-set {
+  width: 100%; padding: 8px; margin-top: 8px;
+  background: none; border: 1px dashed var(--border2);
+  border-radius: 8px; color: var(--muted); font-family: var(--mono);
+  font-size: 12px; cursor: pointer; transition: all 0.15s;
+}
+.btn-add-set:hover { border-color: var(--accent); color: var(--accent); }
 
-  @media (max-width: 600px) {
-    .metric-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-    .metric-val { font-size: 20px; }
-    .form-grid { grid-template-columns: 1fr; }
-    header { padding: 1rem; }
-    .main { padding: 1.25rem 1rem; }
-    .tab { font-size: 12px; padding: 8px 8px; }
-  }
+/* --- SESSION / WORKOUT CARDS --- */
+.workout-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 8px;
+}
+.workout-ex-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.workout-sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.workout-set-pill {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 999px; padding: 3px 10px;
+  font-family: var(--mono); font-size: 12px; color: var(--text);
+}
+
+/* --- CHARTS --- */
+.chart-section { margin-bottom: 2rem; }
+.chart-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+.chart-wrap { position: relative; height: 180px; }
+
+/* --- FOOD AI --- */
+.upload-zone {
+  border: 1px dashed var(--border2); border-radius: var(--radius);
+  padding: 2.5rem 2rem; text-align: center; cursor: pointer;
+  transition: all 0.15s; color: var(--muted); font-size: 14px; margin-bottom: 12px;
+}
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.preview-img { max-width: 100%; max-height: 220px; border-radius: var(--radius); display: block; border: 1px solid var(--border); margin-bottom: 12px; }
+.ai-result {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 1.25rem;
+  font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-wrap;
+}
+
+.section-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.5rem 0 12px; }
+.empty { text-align: center; padding: 2.5rem 0; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+.no-results { padding: 1rem 16px; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+.save-row { display: flex; gap: 8px; margin-top: 12px; }
+
+@media (max-width: 600px) {
+  .metric-grid { gap: 8px; }
+  .metric-val { font-size: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  header { padding: 1rem; }
+  .main { padding: 1.25rem 1rem; }
+  .tab { font-size: 11px; padding: 8px 6px; min-width: 60px; }
+}
 </style>
 </head>
 <body>
@@ -217,24 +236,25 @@
 <div class="main">
   <div class="tabs">
     <button class="tab active" onclick="switchTab('log')">Daily Log</button>
+    <button class="tab" onclick="switchTab('gym')">Gym</button>
     <button class="tab" onclick="switchTab('food')">Food AI</button>
     <button class="tab" onclick="switchTab('progress')">Progress</button>
   </div>
 
-  <!-- LOG TAB -->
+  <!-- ===== DAILY LOG ===== -->
   <div id="tab-log" class="section active">
     <div class="metric-grid">
-      <div class="metric" style="--accent-color: var(--accent)">
+      <div class="metric" style="--accent-color:var(--accent)">
         <div class="metric-label">Weight</div>
         <div class="metric-val" id="c-weight">—</div>
         <div class="metric-unit">kg</div>
       </div>
-      <div class="metric" style="--accent-color: var(--blue)">
+      <div class="metric" style="--accent-color:var(--blue)">
         <div class="metric-label">Calories</div>
         <div class="metric-val" id="c-cals">—</div>
         <div class="metric-unit">kcal</div>
       </div>
-      <div class="metric" style="--accent-color: var(--purple)">
+      <div class="metric" style="--accent-color:var(--purple)">
         <div class="metric-label">Sleep</div>
         <div class="metric-val" id="c-sleep">—</div>
         <div class="metric-unit">hours</div>
@@ -259,45 +279,80 @@
           </select>
         </div>
       </div>
-      <div class="field" style="margin-bottom: 1rem">
+      <div class="field" style="margin-bottom:1rem">
         <label>Notes (optional)</label>
         <textarea id="inp-notes" rows="2" placeholder="How did you feel today..."></textarea>
       </div>
       <button class="btn btn-accent" onclick="saveEntry()">Save entry</button>
     </div>
 
-    <div class="section-log-title">// recent entries</div>
-    <div class="log-list" id="log-list">
-      <div class="empty">No entries yet. Add today's data above.</div>
-    </div>
+    <div class="section-label">// recent entries</div>
+    <div id="log-list"><div class="empty">No entries yet. Add today's data above.</div></div>
   </div>
 
-  <!-- FOOD AI TAB -->
-  <div id="tab-food" class="section">
-    <div class="ai-section">
-      <div class="form-card">
-        <div class="form-title">// analyze food with AI</div>
-        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
-          <div class="upload-icon">↑</div>
-          <div>Upload a photo of your meal</div>
-          <div style="font-size:12px;margin-top:4px;opacity:0.6">JPG or PNG — click to select</div>
-        </div>
-        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this)">
-        <img id="preview-img" class="preview-img" style="display:none; margin-bottom:12px">
-        <div id="extra-info-wrap" style="display:none">
-          <div class="field" style="margin-bottom:12px">
-            <label>Extra info (optional)</label>
-            <input type="text" id="food-desc" placeholder="e.g. 200g chicken breast, medium portion of rice...">
-          </div>
-          <button class="btn btn-accent" onclick="analyzeFood()">Analyze with AI →</button>
-        </div>
+  <!-- ===== GYM ===== -->
+  <div id="tab-gym" class="section">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input class="search-input" id="gym-search" type="text" placeholder="Search exercise... (bench press, sentadilla, curl...)" autocomplete="off" oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)">
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <div class="exercise-card" id="exercise-card">
+      <div class="ex-header">
+        <div class="ex-name" id="ex-name"></div>
+        <button class="ex-clear" onclick="clearExercise()">×</button>
       </div>
-      <div id="ai-result" style="display:none" class="ai-result"></div>
-      <p style="font-size:11px;color:var(--muted);font-family:var(--mono)">// estimates are approximate. AI may misjudge portions.</p>
+      <div class="ex-muscle-label">Primary muscles</div>
+      <div class="result-muscles" id="ex-primary"></div>
+      <div class="ex-muscle-label">Secondary muscles</div>
+      <div class="result-muscles" id="ex-secondary"></div>
+      <div class="ex-desc" id="ex-desc"></div>
+
+      <div class="sets-header">
+        <span>Set</span><span>kg</span><span>Reps</span><span>RPE</span><span></span>
+      </div>
+      <div id="sets-list"></div>
+      <button class="btn-add-set" onclick="addSet()">+ add set</button>
+      <div class="save-row">
+        <button class="btn btn-accent" onclick="saveExercise()">Save to session</button>
+      </div>
     </div>
+
+    <div class="section-label">// today's session</div>
+    <div id="session-list"><div class="empty">No exercises logged yet.</div></div>
+    <div id="session-actions" style="display:none;margin-top:12px">
+      <button class="btn" onclick="finishSession()" style="color:var(--accent);border-color:rgba(200,245,98,0.3)">Finish & save session</button>
+    </div>
+
+    <div class="section-label">// recent workouts</div>
+    <div id="history-list"><div class="empty">No workout history yet.</div></div>
   </div>
 
-  <!-- PROGRESS TAB -->
+  <!-- ===== FOOD AI ===== -->
+  <div id="tab-food" class="section">
+    <div class="form-card">
+      <div class="form-title">// analyze food with AI</div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div style="font-size:24px;margin-bottom:8px">↑</div>
+        <div>Upload a photo of your meal</div>
+        <div style="font-size:12px;margin-top:4px;opacity:0.6">JPG or PNG — click to select</div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this)">
+      <img id="preview-img" class="preview-img" style="display:none">
+      <div id="extra-info-wrap" style="display:none">
+        <div class="field" style="margin-bottom:12px">
+          <label>Extra info (optional)</label>
+          <input type="text" id="food-desc" placeholder="e.g. 200g chicken breast, medium portion of rice...">
+        </div>
+        <button class="btn btn-accent" onclick="analyzeFood()">Analyze with AI →</button>
+      </div>
+    </div>
+    <div id="ai-result" class="ai-result" style="display:none"></div>
+    <p style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:8px">// estimates are approximate. AI may misjudge portions.</p>
+  </div>
+
+  <!-- ===== PROGRESS ===== -->
   <div id="tab-progress" class="section">
     <div class="chart-section">
       <div class="chart-label">// weight (kg)</div>
@@ -315,21 +370,108 @@
 </div>
 
 <script>
+// ===== EXERCISE DATABASE =====
+const EXERCISES = [
+  { id:1, en:"Bench Press", es:"Press Banca", aka:["flat bench","press de banca plano"], primary:["chest"], secondary:["triceps","shoulders"], desc:"Compound push. Lie flat, lower bar to mid-chest and press up. Main chest mass builder." },
+  { id:2, en:"Incline Bench Press", es:"Press Banca Inclinado", aka:["incline press","press inclinado"], primary:["chest"], secondary:["shoulders","triceps"], desc:"30-45° incline. Targets upper chest more than flat bench." },
+  { id:3, en:"Decline Bench Press", es:"Press Banca Declinado", aka:["decline press"], primary:["chest"], secondary:["triceps","shoulders"], desc:"Negative angle bench. Emphasizes lower chest." },
+  { id:4, en:"Dumbbell Fly", es:"Apertura con Mancuernas", aka:["fly","flyes","aperturas"], primary:["chest"], secondary:["shoulders"], desc:"Isolation. Lower dumbbells in arc to stretch chest, bring back together." },
+  { id:5, en:"Cable Fly", es:"Crucifijo en Polea", aka:["cable crossover","crucifix"], primary:["chest"], secondary:["shoulders"], desc:"Constant tension through full range. Great chest isolation." },
+  { id:6, en:"Pec Deck", es:"Pec Deck", aka:["butterfly machine","máquina mariposa"], primary:["chest"], secondary:[], desc:"Machine chest isolation. Constant tension, no balance needed." },
+  { id:7, en:"Push Up", es:"Flexión", aka:["pushup","press up","lagartija"], primary:["chest"], secondary:["triceps","shoulders","core"], desc:"Bodyweight push. Hands shoulder-width, lower chest to floor." },
+  { id:8, en:"Dips (Chest)", es:"Fondos Pecho", aka:["chest dips","fondos pecho"], primary:["chest"], secondary:["triceps","shoulders"], desc:"Lean forward for chest emphasis. Lower until shoulders below elbows." },
+  { id:9, en:"Incline Dumbbell Press", es:"Press Mancuernas Inclinado", aka:["incline db press"], primary:["chest"], secondary:["shoulders","triceps"], desc:"Greater range of motion than barbell incline." },
+  { id:10, en:"Pull Up", es:"Dominada", aka:["pullup","dominadas"], primary:["back"], secondary:["biceps","forearms"], desc:"Overhand grip. Targets lats, rhomboids, upper back. One of the best back exercises." },
+  { id:11, en:"Chin Up", es:"Dominada Supina", aka:["chinup","underhand pull up"], primary:["back"], secondary:["biceps"], desc:"Underhand grip. More bicep involvement than pull ups." },
+  { id:12, en:"Barbell Row", es:"Remo con Barra", aka:["bent over row","remo barra","pendlay row"], primary:["back"], secondary:["biceps","shoulders","core"], desc:"Hinge at hips, pull bar to lower chest. Builds full back thickness." },
+  { id:13, en:"Dumbbell Row", es:"Remo con Mancuerna", aka:["one arm row","remo mancuerna"], primary:["back"], secondary:["biceps","forearms"], desc:"Single arm with support. Greater range of motion than barbell." },
+  { id:14, en:"Lat Pulldown", es:"Jalón al Pecho", aka:["pulldown","jalon"], primary:["back"], secondary:["biceps","forearms"], desc:"Cable pull to upper chest. Good lat width builder." },
+  { id:15, en:"Seated Cable Row", es:"Remo en Polea Baja", aka:["cable row","remo sentado"], primary:["back"], secondary:["biceps","shoulders"], desc:"Targets mid back and rhomboids especially." },
+  { id:16, en:"T-Bar Row", es:"Remo en T", aka:["t bar","landmine row"], primary:["back"], secondary:["biceps","shoulders"], desc:"Good for mid-back thickness." },
+  { id:17, en:"Face Pull", es:"Face Pull", aka:["face pulls","polea cara"], primary:["shoulders"], secondary:["back","traps"], desc:"Cable to face level. Targets rear delts. Great for shoulder health." },
+  { id:18, en:"Deadlift", es:"Peso Muerto", aka:["dl","conventional deadlift","peso muerto"], primary:["back"], secondary:["legs","glutes","core","traps","forearms"], desc:"King of compounds. Pull bar from floor. Works almost everything." },
+  { id:19, en:"Romanian Deadlift", es:"Peso Muerto Rumano", aka:["rdl","stiff leg deadlift"], primary:["back"], secondary:["glutes","legs"], desc:"Hinge-focused. Huge hamstring and glute stretch." },
+  { id:20, en:"Hyperextension", es:"Hiperextensión", aka:["back extension","roman chair"], primary:["back"], secondary:["glutes","legs"], desc:"On GHD or machine. Targets erector spinae and lower back." },
+  { id:21, en:"Overhead Press", es:"Press Militar", aka:["ohp","shoulder press","press hombros","military press"], primary:["shoulders"], secondary:["triceps","traps","core"], desc:"Press bar overhead from shoulder height. Primary shoulder mass builder." },
+  { id:22, en:"Dumbbell Shoulder Press", es:"Press Hombros Mancuernas", aka:["db shoulder press"], primary:["shoulders"], secondary:["triceps"], desc:"Seated or standing. Greater range of motion than barbell." },
+  { id:23, en:"Lateral Raise", es:"Elevación Lateral", aka:["side raise","lateral","elevaciones laterales"], primary:["shoulders"], secondary:[], desc:"Raise to side up to shoulder height. Isolates lateral deltoid." },
+  { id:24, en:"Front Raise", es:"Elevación Frontal", aka:["front raise","elevaciones frontales"], primary:["shoulders"], secondary:[], desc:"Raise in front of body. Targets anterior deltoid." },
+  { id:25, en:"Reverse Fly", es:"Pájaro", aka:["rear delt fly","pájaros"], primary:["shoulders"], secondary:["back"], desc:"Bent over, raise to sides. Targets rear deltoid and rhomboids." },
+  { id:26, en:"Arnold Press", es:"Press Arnold", aka:["arnold"], primary:["shoulders"], secondary:["triceps"], desc:"Rotating press. Palms face you at bottom, rotate to front at top." },
+  { id:27, en:"Shrug", es:"Encogimiento de Hombros", aka:["shrugs","encogimientos"], primary:["traps"], secondary:["shoulders","forearms"], desc:"Elevate shoulders straight up. Isolates upper trapezius." },
+  { id:28, en:"Barbell Curl", es:"Curl con Barra", aka:["bb curl","standing curl","curl barra"], primary:["biceps"], secondary:["forearms"], desc:"Classic bicep builder. Stand and curl bar to shoulders." },
+  { id:29, en:"Dumbbell Curl", es:"Curl con Mancuernas", aka:["db curl","alternating curl","curl mancuernas"], primary:["biceps"], secondary:["forearms"], desc:"Alternating or both arms. Supination for full contraction." },
+  { id:30, en:"Hammer Curl", es:"Curl Martillo", aka:["hammer","neutral grip curl","curl martillo"], primary:["biceps"], secondary:["forearms"], desc:"Neutral grip. Targets brachialis and brachioradialis." },
+  { id:31, en:"Preacher Curl", es:"Curl Predicador", aka:["preacher","scott curl","curl scott"], primary:["biceps"], secondary:[], desc:"Arm on angled pad. Eliminates cheating, great isolation." },
+  { id:32, en:"Concentration Curl", es:"Curl Concentrado", aka:["concentration","curl concentración"], primary:["biceps"], secondary:[], desc:"Elbow on inner thigh. Maximum isolation and peak contraction." },
+  { id:33, en:"Cable Curl", es:"Curl en Polea", aka:["cable curl","polea curl"], primary:["biceps"], secondary:["forearms"], desc:"Constant tension through full range." },
+  { id:34, en:"Reverse Curl", es:"Curl Inverso", aka:["reverse grip curl","overhand curl"], primary:["forearms"], secondary:["biceps"], desc:"Overhand grip. Emphasizes brachialis and brachioradialis." },
+  { id:35, en:"Tricep Pushdown", es:"Extensión Polea Alta", aka:["pushdown","cable pushdown","polea triceps"], primary:["triceps"], secondary:[], desc:"Cable pushdown with rope or bar. Great isolation." },
+  { id:36, en:"Skull Crusher", es:"Rompe Cráneos", aka:["lying tricep extension","french press","rompecráneos"], primary:["triceps"], secondary:[], desc:"Lower bar to forehead on bench. Targets long and medial head." },
+  { id:37, en:"Overhead Tricep Extension", es:"Extensión Tríceps sobre la Cabeza", aka:["overhead extension","extension triceps"], primary:["triceps"], secondary:[], desc:"Arms overhead, lower behind head. Best stretch for long head." },
+  { id:38, en:"Dips (Triceps)", es:"Fondos Tríceps", aka:["tricep dips","bench dip","fondos triceps"], primary:["triceps"], secondary:["chest","shoulders"], desc:"Upright torso for tricep focus. Narrow grip between parallel bars." },
+  { id:39, en:"Close Grip Bench Press", es:"Press Agarre Cerrado", aka:["cgbp","close grip bench"], primary:["triceps"], secondary:["chest","shoulders"], desc:"Narrow grip bench press. Shifts load to triceps." },
+  { id:40, en:"Squat", es:"Sentadilla", aka:["back squat","barbell squat","sentadilla trasera"], primary:["legs"], secondary:["glutes","core","back"], desc:"King of leg exercises. Bar on traps, squat to parallel or below." },
+  { id:41, en:"Front Squat", es:"Sentadilla Frontal", aka:["front squat","sentadilla delantera"], primary:["legs"], secondary:["core","back","glutes"], desc:"Bar in front rack. More quad-dominant and upright torso." },
+  { id:42, en:"Leg Press", es:"Prensa de Piernas", aka:["leg press","prensa"], primary:["legs"], secondary:["glutes"], desc:"Machine pressing. Foot placement affects muscle emphasis." },
+  { id:43, en:"Hack Squat", es:"Sentadilla Hack", aka:["hack squat"], primary:["legs"], secondary:["glutes"], desc:"Machine or barbell behind legs. More quad-focused." },
+  { id:44, en:"Lunges", es:"Zancadas", aka:["lunge","walking lunge","split squat","zancadas"], primary:["legs"], secondary:["glutes","core"], desc:"Step forward and lower back knee. Unilateral quad and glute work." },
+  { id:45, en:"Bulgarian Split Squat", es:"Sentadilla Búlgara", aka:["bss","rfess","búlgara"], primary:["legs"], secondary:["glutes","core"], desc:"Rear foot on bench. Intense unilateral quad and glute work." },
+  { id:46, en:"Leg Extension", es:"Extensión de Piernas", aka:["leg ext","cuádriceps máquina"], primary:["legs"], secondary:[], desc:"Machine quad isolation. Extend legs against resistance." },
+  { id:47, en:"Leg Curl", es:"Curl de Piernas", aka:["hamstring curl","lying leg curl","femoral máquina"], primary:["legs"], secondary:[], desc:"Machine hamstring isolation. Curl heels to glutes." },
+  { id:48, en:"Romanian Deadlift", es:"Peso Muerto Rumano", aka:["rdl"], primary:["legs"], secondary:["back","glutes"], desc:"Hinge with minimal knee bend. Maximum hamstring stretch." },
+  { id:49, en:"Sumo Deadlift", es:"Peso Muerto Sumo", aka:["sumo dl","sumo"], primary:["legs"], secondary:["glutes","back","core"], desc:"Wide stance, toes out. More hip and inner thigh." },
+  { id:50, en:"Hip Thrust", es:"Empuje de Cadera", aka:["barbell hip thrust","glute bridge","puente glúteos"], primary:["glutes"], secondary:["legs","core"], desc:"Back on bench, bar on hips. Best glute isolation, highest EMG activation." },
+  { id:51, en:"Glute Bridge", es:"Puente de Glúteos", aka:["bridge"], primary:["glutes"], secondary:["core","legs"], desc:"Floor version of hip thrust. Great bodyweight glute exercise." },
+  { id:52, en:"Cable Kickback", es:"Patada de Glúteo en Polea", aka:["glute kickback","donkey kick"], primary:["glutes"], secondary:["legs"], desc:"Cable on ankle, kick back. Isolated glute contraction." },
+  { id:53, en:"Standing Calf Raise", es:"Elevación de Talones de Pie", aka:["calf raise","gemelos de pie"], primary:["calves"], secondary:[], desc:"Raise onto toes. Works gastrocnemius primarily." },
+  { id:54, en:"Seated Calf Raise", es:"Elevación de Talones Sentado", aka:["seated calf","gemelos sentado"], primary:["calves"], secondary:[], desc:"Knees bent. Targets soleus more than gastrocnemius." },
+  { id:55, en:"Plank", es:"Plancha", aka:["plank hold"], primary:["core"], secondary:["shoulders","back"], desc:"Isometric hold in push up position. Core stability and endurance." },
+  { id:56, en:"Crunch", es:"Crunch Abdominal", aka:["ab crunch","crunches","abdominales"], primary:["core"], secondary:[], desc:"Curl shoulders off floor. Basic ab isolation." },
+  { id:57, en:"Hanging Leg Raise", es:"Elevación de Piernas Colgado", aka:["leg raise","hanging knee raise","elevación piernas"], primary:["core"], secondary:["forearms"], desc:"Hang from bar, raise legs. Lower abs and hip flexors." },
+  { id:58, en:"Ab Wheel Rollout", es:"Rueda Abdominal", aka:["ab wheel","rollout","rueda ab"], primary:["core"], secondary:["shoulders","back","triceps"], desc:"Roll wheel out from knees. Extreme anti-extension core work." },
+  { id:59, en:"Russian Twist", es:"Giro Ruso", aka:["oblique twist","rotación rusa"], primary:["core"], secondary:[], desc:"Seated, rotate torso side to side. Targets obliques." },
+  { id:60, en:"Cable Crunch", es:"Crunch en Polea", aka:["kneeling cable crunch"], primary:["core"], secondary:[], desc:"Kneeling with rope cable. Progressive overload for abs." },
+  { id:61, en:"Deadlift", es:"Peso Muerto", aka:["dl","convencional"], primary:["back"], secondary:["legs","glutes","core","traps","forearms"], desc:"Pull bar from floor. Works almost everything, especially posterior chain." },
+  { id:62, en:"Kettlebell Swing", es:"Swing con Kettlebell", aka:["kb swing","swing"], primary:["glutes"], secondary:["back","core","shoulders","legs"], desc:"Explosive hip extension. Great posterior chain and conditioning." },
+  { id:63, en:"Farmer's Walk", es:"Paseo del Granjero", aka:["farmer carry","farmers walk"], primary:["forearms"], secondary:["traps","core","legs","shoulders"], desc:"Walk with heavy weights. Builds grip, traps, and overall strength." },
+  { id:64, en:"Box Jump", es:"Salto al Cajón", aka:["box jump","salto cajón"], primary:["legs"], secondary:["glutes","core"], desc:"Explosive jump onto box. Builds power and fast-twitch activation." },
+  { id:65, en:"Wrist Curl", es:"Curl de Muñeca", aka:["wrist curl","curl muñeca"], primary:["forearms"], secondary:[], desc:"Forearm on thigh, curl wrist up. Isolates forearm flexors." },
+  { id:66, en:"Upright Row", es:"Remo al Mentón", aka:["upright row","remo mentón"], primary:["shoulders"], secondary:["traps","biceps"], desc:"Pull to chin level. Hits lateral delts and traps." },
+  { id:67, en:"Good Morning", es:"Buenos Días", aka:["goodmorning"], primary:["back"], secondary:["glutes","legs","core"], desc:"Bar on back, hinge at hips. Targets lower back, hamstrings, glutes." },
+  { id:68, en:"Step Up", es:"Step Up", aka:["box step up"], primary:["glutes"], secondary:["legs","core"], desc:"Step onto elevated surface. Unilateral glute and quad work." },
+  { id:69, en:"Diamond Push Up", es:"Flexión en Diamante", aka:["diamond pushup","close grip pushup"], primary:["triceps"], secondary:["chest"], desc:"Hands in diamond shape. Bodyweight tricep exercise." },
+  { id:70, en:"Tricep Kickback", es:"Patada de Tríceps", aka:["kickback","patada triceps"], primary:["triceps"], secondary:[], desc:"Hinge forward, extend arm back. Good isolation at lighter loads." },
+];
+
+const MUSCLE_CLASS = { chest:"tag-chest", back:"tag-back", shoulders:"tag-shoulders", biceps:"tag-biceps", triceps:"tag-triceps", legs:"tag-legs", glutes:"tag-glutes", core:"tag-core", calves:"tag-calves", forearms:"tag-forearms", traps:"tag-traps" };
+
+// ===== STATE =====
 let entries = JSON.parse(localStorage.getItem('fitlog_entries') || '[]');
+let session = JSON.parse(localStorage.getItem('fitlog_session_' + today()) || '[]');
+let gymHistory = JSON.parse(localStorage.getItem('fitlog_gym_history') || '[]');
+let currentExercise = null;
+let sets = [];
 let imageBase64 = null;
 let charts = {};
 
-document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+// ===== UTILS =====
+function today() { return new Date().toLocaleDateString('en-GB'); }
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
 
 function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach((t, i) => {
-    t.classList.toggle('active', ['log','food','progress'][i] === tab);
-  });
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['log','gym','food','progress'][i] === tab));
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   if (tab === 'progress') renderCharts();
 }
 
+function muscleTag(muscle, secondary = false) {
+  const cls = MUSCLE_CLASS[muscle] || 'tag-core';
+  return `<span class="tag ${cls}${secondary ? ' tag-secondary' : ''}">${muscle}</span>`;
+}
+
+// ===== DAILY LOG =====
 function saveEntry() {
   const weight = parseFloat(document.getElementById('inp-weight').value);
   const cals = parseInt(document.getElementById('inp-cals').value);
@@ -337,52 +479,170 @@ function saveEntry() {
   const train = document.getElementById('inp-train').value;
   const notes = document.getElementById('inp-notes').value;
   if (!weight && !cals && !sleep) { alert('Fill in at least one field'); return; }
-  const today = new Date().toLocaleDateString('en-GB');
-  const idx = entries.findIndex(e => e.date === today);
-  const entry = { date: today, weight: weight||null, cals: cals||null, sleep: sleep||null, train, notes };
+  const t = today();
+  const idx = entries.findIndex(e => e.date === t);
+  const entry = { date:t, weight:weight||null, cals:cals||null, sleep:sleep||null, train, notes };
   if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
   localStorage.setItem('fitlog_entries', JSON.stringify(entries));
   if (weight) document.getElementById('c-weight').textContent = weight;
   if (cals) document.getElementById('c-cals').textContent = cals;
   if (sleep) document.getElementById('c-sleep').textContent = sleep;
-  document.getElementById('inp-weight').value = '';
-  document.getElementById('inp-cals').value = '';
-  document.getElementById('inp-sleep').value = '';
+  ['inp-weight','inp-cals','inp-sleep','inp-notes'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('inp-train').value = '';
-  document.getElementById('inp-notes').value = '';
   renderLog();
 }
 
 function renderLog() {
   const list = document.getElementById('log-list');
   if (!entries.length) { list.innerHTML = '<div class="empty">No entries yet. Add today\'s data above.</div>'; return; }
-  list.innerHTML = entries.slice(0, 10).map(e => {
-    const vals = [e.weight ? e.weight + 'kg' : '', e.cals ? e.cals + ' kcal' : '', e.sleep ? e.sleep + 'h sleep' : ''].filter(Boolean).join('  ·  ');
-    const badgeMap = { bjj: 'bjj', gym: 'gym', 'bjj+gym': 'both', rest: 'rest', '': '' };
-    const badge = e.train ? `<span class="badge badge-${badgeMap[e.train]}">${e.train}</span>` : '';
-    return `<div class="log-entry">
-      <div>
-        <div class="log-vals">${vals || '—'} ${badge}</div>
-        ${e.notes ? `<div class="log-notes">${e.notes}</div>` : ''}
-      </div>
-      <div class="log-date">${e.date}</div>
-    </div>`;
+  list.innerHTML = entries.slice(0,10).map(e => {
+    const vals = [e.weight?e.weight+'kg':'', e.cals?e.cals+' kcal':'', e.sleep?e.sleep+'h sleep':''].filter(Boolean).join('  ·  ');
+    const bm = {bjj:'bjj',gym:'gym','bjj+gym':'both',rest:'rest',''};
+    const badge = e.train ? `<span class="badge badge-${bm[e.train]||'rest'}">${e.train}</span>` : '';
+    return `<div class="log-entry"><div><div class="log-vals">${vals||'—'} ${badge}</div>${e.notes?`<div class="log-notes">${e.notes}</div>`:''}</div><div class="log-date">${e.date}</div></div>`;
   }).join('');
 }
 
+// ===== GYM =====
+function handleSearch(val) {
+  const results = document.getElementById('search-results');
+  const q = val.trim().toLowerCase();
+  if (!q) { results.classList.remove('visible'); return; }
+  const matches = EXERCISES.filter(ex =>
+    ex.en.toLowerCase().includes(q) || ex.es.toLowerCase().includes(q) ||
+    ex.aka.some(a => a.toLowerCase().includes(q)) ||
+    ex.primary.some(m => m.includes(q)) || ex.secondary.some(m => m.includes(q))
+  ).slice(0, 8);
+  if (!matches.length) {
+    results.innerHTML = `<div class="no-results">// no results for "${val}"</div>`;
+  } else {
+    results.innerHTML = matches.map(ex => `
+      <div class="result-item" onclick="selectExercise(${ex.id})">
+        <div class="result-name">${ex.en} <span style="color:var(--muted);font-size:12px">/ ${ex.es}</span></div>
+        <div class="result-muscles" style="margin-top:6px">
+          ${ex.primary.map(m => muscleTag(m)).join('')}
+          ${ex.secondary.map(m => muscleTag(m, true)).join('')}
+        </div>
+      </div>`).join('');
+  }
+  results.classList.add('visible');
+}
+
+function selectExercise(id) {
+  currentExercise = EXERCISES.find(e => e.id === id);
+  sets = [{ weight:'', reps:'', rpe:'' }];
+  document.getElementById('gym-search').value = currentExercise.en;
+  document.getElementById('search-results').classList.remove('visible');
+  document.getElementById('ex-name').textContent = currentExercise.en + ' / ' + currentExercise.es;
+  document.getElementById('ex-primary').innerHTML = currentExercise.primary.map(m => muscleTag(m)).join('');
+  document.getElementById('ex-secondary').innerHTML = currentExercise.secondary.length
+    ? currentExercise.secondary.map(m => muscleTag(m, true)).join('')
+    : '<span style="color:var(--muted);font-size:12px;font-family:var(--mono)">—</span>';
+  document.getElementById('ex-desc').textContent = currentExercise.desc;
+  document.getElementById('exercise-card').classList.add('visible');
+  renderSets();
+}
+
+function clearExercise() {
+  currentExercise = null; sets = [];
+  document.getElementById('gym-search').value = '';
+  document.getElementById('exercise-card').classList.remove('visible');
+}
+
+function renderSets() {
+  document.getElementById('sets-list').innerHTML = sets.map((s, i) => `
+    <div class="set-row">
+      <div class="set-num">${i+1}</div>
+      <input class="set-input" type="number" placeholder="0" value="${s.weight}" oninput="sets[${i}].weight=this.value" step="0.5">
+      <input class="set-input" type="number" placeholder="0" value="${s.reps}" oninput="sets[${i}].reps=this.value">
+      <input class="set-input" type="number" placeholder="—" value="${s.rpe}" oninput="sets[${i}].rpe=this.value" min="1" max="10">
+      <button class="set-del" onclick="removeSet(${i})">×</button>
+    </div>`).join('');
+}
+
+function addSet() {
+  sets.push({ weight: sets.length ? sets[sets.length-1].weight : '', reps:'', rpe:'' });
+  renderSets();
+}
+
+function removeSet(i) { sets.splice(i, 1); renderSets(); }
+
+function saveExercise() {
+  if (!currentExercise) return;
+  const validSets = sets.filter(s => s.reps);
+  if (!validSets.length) { alert('Add at least one set with reps'); return; }
+  session.push({ id:currentExercise.id, name:currentExercise.en, nameEs:currentExercise.es, primary:currentExercise.primary, secondary:currentExercise.secondary, sets:validSets, date:today() });
+  localStorage.setItem('fitlog_session_' + today(), JSON.stringify(session));
+  clearExercise();
+  renderSession();
+}
+
+function renderSession() {
+  const list = document.getElementById('session-list');
+  const actions = document.getElementById('session-actions');
+  if (!session.length) { list.innerHTML = '<div class="empty">No exercises logged yet.</div>'; actions.style.display='none'; return; }
+  actions.style.display = 'block';
+  list.innerHTML = session.map((entry, i) => `
+    <div class="workout-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div class="workout-ex-name">${entry.name} <span style="color:var(--muted);font-size:12px">/ ${entry.nameEs}</span></div>
+        <button class="ex-clear" onclick="removeFromSession(${i})">×</button>
+      </div>
+      <div class="result-muscles" style="margin-bottom:6px">
+        ${entry.primary.map(m=>muscleTag(m)).join('')}
+        ${entry.secondary.map(m=>muscleTag(m,true)).join('')}
+      </div>
+      <div class="workout-sets">
+        ${entry.sets.map((s,si)=>`<span class="workout-set-pill">${si+1}: ${s.weight||'—'}kg × ${s.reps}${s.rpe?' @'+s.rpe:''}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function removeFromSession(i) {
+  session.splice(i, 1);
+  localStorage.setItem('fitlog_session_' + today(), JSON.stringify(session));
+  renderSession();
+}
+
+function finishSession() {
+  if (!session.length) return;
+  gymHistory.unshift({ date:today(), exercises:session });
+  if (gymHistory.length > 30) gymHistory.pop();
+  localStorage.setItem('fitlog_gym_history', JSON.stringify(gymHistory));
+  session = [];
+  localStorage.removeItem('fitlog_session_' + today());
+  renderSession();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!gymHistory.length) { list.innerHTML = '<div class="empty">No workout history yet.</div>'; return; }
+  list.innerHTML = gymHistory.slice(0,10).map(w => `
+    <div class="workout-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">${w.date}</div>
+        <div style="font-size:12px;color:var(--muted)">${w.exercises.length} exercise${w.exercises.length!==1?'s':''}</div>
+      </div>
+      ${w.exercises.map(ex=>`
+        <div style="margin-bottom:8px">
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">${ex.name}</div>
+          <div class="workout-sets">${ex.sets.map((s,si)=>`<span class="workout-set-pill">${si+1}: ${s.weight||'—'}kg × ${s.reps}${s.rpe?' @'+s.rpe:''}</span>`).join('')}</div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ===== FOOD AI =====
 function handleFile(input) {
-  const file = input.files[0];
-  if (!file) return;
+  const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    const dataUrl = e.target.result;
-    imageBase64 = dataUrl.split(',')[1];
+    imageBase64 = e.target.result.split(',')[1];
     const img = document.getElementById('preview-img');
-    img.src = dataUrl;
-    img.style.display = 'block';
+    img.src = e.target.result; img.style.display = 'block';
     document.getElementById('extra-info-wrap').style.display = 'block';
-    document.getElementById('ai-result').style.display = 'none';
     document.getElementById('upload-zone').style.display = 'none';
+    document.getElementById('ai-result').style.display = 'none';
   };
   reader.readAsDataURL(file);
 }
@@ -392,69 +652,44 @@ async function analyzeFood() {
   const desc = document.getElementById('food-desc').value;
   const resultDiv = document.getElementById('ai-result');
   resultDiv.style.display = 'block';
-  resultDiv.className = 'ai-result loading';
   resultDiv.textContent = '// analyzing...';
   try {
-    const prompt = `You are an expert nutritionist. Analyze this meal photo and estimate its nutritional content. ${desc ? 'Extra info from user: ' + desc : ''}\n\nRespond concisely with:\n- Dish name\n- Estimated calories (kcal)\n- Protein (g)\n- Carbohydrates (g)\n- Fats (g)\n- A brief note about accuracy or tips\n\nBe direct and practical.`;
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
-          { type: 'text', text: prompt }
-        ]}]
-      })
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{ role:'user', content:[
+        { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:imageBase64 } },
+        { type:'text', text:`You are an expert nutritionist. Analyze this meal and estimate nutritional content.${desc?' Extra info: '+desc:''}\n\nRespond with: dish name, estimated calories (kcal), protein (g), carbs (g), fats (g), and a brief accuracy note. Be direct and practical.` }
+      ]}]})
     });
     const data = await resp.json();
-    resultDiv.className = 'ai-result';
     resultDiv.textContent = data.content?.[0]?.text || 'Could not analyze. Please try again.';
-  } catch(e) {
-    resultDiv.className = 'ai-result';
-    resultDiv.textContent = 'Connection error. Please try again.';
-  }
+  } catch(e) { resultDiv.textContent = 'Connection error. Please try again.'; }
 }
 
+// ===== PROGRESS CHARTS =====
 function renderCharts() {
-  const sorted = [...entries].sort((a, b) => {
-    const parse = s => { const [d,m,y] = s.split('/'); return new Date(y,m-1,d); };
-    return parse(a.date) - parse(b.date);
+  const sorted = [...entries].sort((a,b) => {
+    const p = s => { const [d,m,y]=s.split('/'); return new Date(y,m-1,d); };
+    return p(a.date)-p(b.date);
   }).slice(-21);
   const labels = sorted.map(e => e.date.slice(0,5));
-
-  const commonOpts = {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { ticks: { color: '#555', font: { family: "'DM Mono'", size: 10 }, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.07)' } },
-      y: { ticks: { color: '#555', font: { family: "'DM Mono'", size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.07)' } }
-    }
-  };
-
+  const opts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#555', font:{ family:"'DM Mono'", size:10 }, maxRotation:0 }, grid:{ color:'rgba(255,255,255,0.04)' }, border:{ color:'rgba(255,255,255,0.07)' } }, y:{ ticks:{ color:'#555', font:{ family:"'DM Mono'", size:10 } }, grid:{ color:'rgba(255,255,255,0.04)' }, border:{ color:'rgba(255,255,255,0.07)' } } } };
   ['weight','cals','sleep'].forEach(k => { if(charts[k]) charts[k].destroy(); });
-
-  charts.weight = new Chart(document.getElementById('chart-weight'), {
-    type: 'line',
-    data: { labels, datasets: [{ data: sorted.map(e => e.weight), borderColor: '#c8f562', backgroundColor: 'rgba(200,245,98,0.06)', tension: 0.3, fill: true, spanGaps: true, pointRadius: 3, pointBackgroundColor: '#c8f562' }] },
-    options: commonOpts
-  });
-  charts.cals = new Chart(document.getElementById('chart-cals'), {
-    type: 'bar',
-    data: { labels, datasets: [{ data: sorted.map(e => e.cals), backgroundColor: 'rgba(92,168,255,0.5)', borderColor: '#5ca8ff', borderWidth: 1 }] },
-    options: commonOpts
-  });
-  charts.sleep = new Chart(document.getElementById('chart-sleep'), {
-    type: 'line',
-    data: { labels, datasets: [{ data: sorted.map(e => e.sleep), borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.06)', tension: 0.3, fill: true, spanGaps: true, pointRadius: 3, pointBackgroundColor: '#a78bfa' }] },
-    options: commonOpts
-  });
+  charts.weight = new Chart(document.getElementById('chart-weight'), { type:'line', data:{ labels, datasets:[{ data:sorted.map(e=>e.weight), borderColor:'#c8f562', backgroundColor:'rgba(200,245,98,0.06)', tension:0.3, fill:true, spanGaps:true, pointRadius:3, pointBackgroundColor:'#c8f562' }] }, options:opts });
+  charts.cals = new Chart(document.getElementById('chart-cals'), { type:'bar', data:{ labels, datasets:[{ data:sorted.map(e=>e.cals), backgroundColor:'rgba(92,168,255,0.5)', borderColor:'#5ca8ff', borderWidth:1 }] }, options:opts });
+  charts.sleep = new Chart(document.getElementById('chart-sleep'), { type:'line', data:{ labels, datasets:[{ data:sorted.map(e=>e.sleep), borderColor:'#a78bfa', backgroundColor:'rgba(167,139,250,0.06)', tension:0.3, fill:true, spanGaps:true, pointRadius:3, pointBackgroundColor:'#a78bfa' }] }, options:opts });
 }
 
+// ===== INIT =====
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) document.getElementById('search-results').classList.remove('visible');
+});
+
 renderLog();
-const today = new Date().toLocaleDateString('en-GB');
-const todayEntry = entries.find(e => e.date === today);
+renderSession();
+renderHistory();
+
+const todayEntry = entries.find(e => e.date === today());
 if (todayEntry) {
   if (todayEntry.weight) document.getElementById('c-weight').textContent = todayEntry.weight;
   if (todayEntry.cals) document.getElementById('c-cals').textContent = todayEntry.cals;
