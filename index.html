@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitLog — Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #c8f562;
+    --accent-dim: rgba(200,245,98,0.12);
+    --red: #ff5c5c;
+    --blue: #5ca8ff;
+    --purple: #a78bfa;
+    --radius: 12px;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    background: rgba(14,14,14,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo { font-family: var(--mono); font-size: 15px; color: var(--accent); letter-spacing: 0.05em; }
+  .logo span { color: var(--muted); }
+  .date-display { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .tabs {
+    display: flex; gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 2rem;
+  }
+  .tab {
+    flex: 1; padding: 9px 12px;
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    border: none; background: none; cursor: pointer;
+    color: var(--muted); border-radius: 9px;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent-color, var(--accent));
+    opacity: 0.6;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-family: var(--mono); }
+  .metric-val { font-size: 28px; font-weight: 300; color: var(--text); font-family: var(--mono); }
+  .metric-unit { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-title { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem; font-family: var(--mono); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  input[type=number], input[type=text], select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  textarea { resize: none; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: none;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-accent {
+    background: var(--accent);
+    color: #0e0e0e;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+  .btn-accent:hover { opacity: 0.88; background: var(--accent); }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .log-vals { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .log-notes { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .log-date { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+  .badge-bjj { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+  .badge-gym { background: rgba(200,245,98,0.1); color: var(--accent); border: 1px solid rgba(200,245,98,0.2); }
+  .badge-both { background: rgba(92,168,255,0.1); color: var(--blue); border: 1px solid rgba(92,168,255,0.2); }
+  .badge-rest { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border2); }
+
+  .empty { text-align: center; padding: 3rem 0; color: var(--muted); font-size: 14px; font-family: var(--mono); }
+
+  .ai-section { display: flex; flex-direction: column; gap: 1rem; }
+  .upload-zone {
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .preview-img { max-width: 100%; max-height: 220px; border-radius: var(--radius); display: block; border: 1px solid var(--border); }
+  .ai-result {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+  .ai-result.loading { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+  .chart-section { margin-bottom: 2rem; }
+  .chart-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .chart-wrap { position: relative; height: 180px; }
+
+  .section-log-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; margin-top: 1.5rem; }
+
+  @media (max-width: 600px) {
+    .metric-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .metric-val { font-size: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    header { padding: 1rem; }
+    .main { padding: 1.25rem 1rem; }
+    .tab { font-size: 12px; padding: 8px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">fit<span>/</span>log</div>
+  <div class="date-display" id="header-date"></div>
+</header>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log')">Daily Log</button>
+    <button class="tab" onclick="switchTab('food')">Food AI</button>
+    <button class="tab" onclick="switchTab('progress')">Progress</button>
+  </div>
+
+  <!-- LOG TAB -->
+  <div id="tab-log" class="section active">
+    <div class="metric-grid">
+      <div class="metric" style="--accent-color: var(--accent)">
+        <div class="metric-label">Weight</div>
+        <div class="metric-val" id="c-weight">—</div>
+        <div class="metric-unit">kg</div>
+      </div>
+      <div class="metric" style="--accent-color: var(--blue)">
+        <div class="metric-label">Calories</div>
+        <div class="metric-val" id="c-cals">—</div>
+        <div class="metric-unit">kcal</div>
+      </div>
+      <div class="metric" style="--accent-color: var(--purple)">
+        <div class="metric-label">Sleep</div>
+        <div class="metric-val" id="c-sleep">—</div>
+        <div class="metric-unit">hours</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">// add today's entry</div>
+      <div class="form-grid">
+        <div class="field"><label>Weight (kg)</label><input type="number" id="inp-weight" placeholder="81" step="0.1"></div>
+        <div class="field"><label>Total Calories</label><input type="number" id="inp-cals" placeholder="3500"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Sleep (hours)</label><input type="number" id="inp-sleep" placeholder="8" step="0.5"></div>
+        <div class="field"><label>Training</label>
+          <select id="inp-train">
+            <option value="">Rest day</option>
+            <option value="bjj">BJJ</option>
+            <option value="gym">Gym</option>
+            <option value="bjj+gym">BJJ + Gym</option>
+            <option value="rest">Active recovery</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom: 1rem">
+        <label>Notes (optional)</label>
+        <textarea id="inp-notes" rows="2" placeholder="How did you feel today..."></textarea>
+      </div>
+      <button class="btn btn-accent" onclick="saveEntry()">Save entry</button>
+    </div>
+
+    <div class="section-log-title">// recent entries</div>
+    <div class="log-list" id="log-list">
+      <div class="empty">No entries yet. Add today's data above.</div>
+    </div>
+  </div>
+
+  <!-- FOOD AI TAB -->
+  <div id="tab-food" class="section">
+    <div class="ai-section">
+      <div class="form-card">
+        <div class="form-title">// analyze food with AI</div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+          <div class="upload-icon">↑</div>
+          <div>Upload a photo of your meal</div>
+          <div style="font-size:12px;margin-top:4px;opacity:0.6">JPG or PNG — click to select</div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this)">
+        <img id="preview-img" class="preview-img" style="display:none; margin-bottom:12px">
+        <div id="extra-info-wrap" style="display:none">
+          <div class="field" style="margin-bottom:12px">
+            <label>Extra info (optional)</label>
+            <input type="text" id="food-desc" placeholder="e.g. 200g chicken breast, medium portion of rice...">
+          </div>
+          <button class="btn btn-accent" onclick="analyzeFood()">Analyze with AI →</button>
+        </div>
+      </div>
+      <div id="ai-result" style="display:none" class="ai-result"></div>
+      <p style="font-size:11px;color:var(--muted);font-family:var(--mono)">// estimates are approximate. AI may misjudge portions.</p>
+    </div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div id="tab-progress" class="section">
+    <div class="chart-section">
+      <div class="chart-label">// weight (kg)</div>
+      <div class="chart-wrap"><canvas id="chart-weight"></canvas></div>
+    </div>
+    <div class="chart-section">
+      <div class="chart-label">// daily calories (kcal)</div>
+      <div class="chart-wrap"><canvas id="chart-cals"></canvas></div>
+    </div>
+    <div class="chart-section">
+      <div class="chart-label">// sleep (hours)</div>
+      <div class="chart-wrap"><canvas id="chart-sleep"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem('fitlog_entries') || '[]');
+let imageBase64 = null;
+let charts = {};
+
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['log','food','progress'][i] === tab);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'progress') renderCharts();
+}
+
+function saveEntry() {
+  const weight = parseFloat(document.getElementById('inp-weight').value);
+  const cals = parseInt(document.getElementById('inp-cals').value);
+  const sleep = parseFloat(document.getElementById('inp-sleep').value);
+  const train = document.getElementById('inp-train').value;
+  const notes = document.getElementById('inp-notes').value;
+  if (!weight && !cals && !sleep) { alert('Fill in at least one field'); return; }
+  const today = new Date().toLocaleDateString('en-GB');
+  const idx = entries.findIndex(e => e.date === today);
+  const entry = { date: today, weight: weight||null, cals: cals||null, sleep: sleep||null, train, notes };
+  if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
+  localStorage.setItem('fitlog_entries', JSON.stringify(entries));
+  if (weight) document.getElementById('c-weight').textContent = weight;
+  if (cals) document.getElementById('c-cals').textContent = cals;
+  if (sleep) document.getElementById('c-sleep').textContent = sleep;
+  document.getElementById('inp-weight').value = '';
+  document.getElementById('inp-cals').value = '';
+  document.getElementById('inp-sleep').value = '';
+  document.getElementById('inp-train').value = '';
+  document.getElementById('inp-notes').value = '';
+  renderLog();
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  if (!entries.length) { list.innerHTML = '<div class="empty">No entries yet. Add today\'s data above.</div>'; return; }
+  list.innerHTML = entries.slice(0, 10).map(e => {
+    const vals = [e.weight ? e.weight + 'kg' : '', e.cals ? e.cals + ' kcal' : '', e.sleep ? e.sleep + 'h sleep' : ''].filter(Boolean).join('  ·  ');
+    const badgeMap = { bjj: 'bjj', gym: 'gym', 'bjj+gym': 'both', rest: 'rest', '': '' };
+    const badge = e.train ? `<span class="badge badge-${badgeMap[e.train]}">${e.train}</span>` : '';
+    return `<div class="log-entry">
+      <div>
+        <div class="log-vals">${vals || '—'} ${badge}</div>
+        ${e.notes ? `<div class="log-notes">${e.notes}</div>` : ''}
+      </div>
+      <div class="log-date">${e.date}</div>
+    </div>`;
+  }).join('');
+}
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    imageBase64 = dataUrl.split(',')[1];
+    const img = document.getElementById('preview-img');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    document.getElementById('extra-info-wrap').style.display = 'block';
+    document.getElementById('ai-result').style.display = 'none';
+    document.getElementById('upload-zone').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeFood() {
+  if (!imageBase64) return;
+  const desc = document.getElementById('food-desc').value;
+  const resultDiv = document.getElementById('ai-result');
+  resultDiv.style.display = 'block';
+  resultDiv.className = 'ai-result loading';
+  resultDiv.textContent = '// analyzing...';
+  try {
+    const prompt = `You are an expert nutritionist. Analyze this meal photo and estimate its nutritional content. ${desc ? 'Extra info from user: ' + desc : ''}\n\nRespond concisely with:\n- Dish name\n- Estimated calories (kcal)\n- Protein (g)\n- Carbohydrates (g)\n- Fats (g)\n- A brief note about accuracy or tips\n\nBe direct and practical.`;
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
+          { type: 'text', text: prompt }
+        ]}]
+      })
+    });
+    const data = await resp.json();
+    resultDiv.className = 'ai-result';
+    resultDiv.textContent = data.content?.[0]?.text || 'Could not analyze. Please try again.';
+  } catch(e) {
+    resultDiv.className = 'ai-result';
+    resultDiv.textContent = 'Connection error. Please try again.';
+  }
+}
+
+function renderCharts() {
+  const sorted = [...entries].sort((a, b) => {
+    const parse = s => { const [d,m,y] = s.split('/'); return new Date(y,m-1,d); };
+    return parse(a.date) - parse(b.date);
+  }).slice(-21);
+  const labels = sorted.map(e => e.date.slice(0,5));
+
+  const commonOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#555', font: { family: "'DM Mono'", size: 10 }, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.07)' } },
+      y: { ticks: { color: '#555', font: { family: "'DM Mono'", size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'rgba(255,255,255,0.07)' } }
+    }
+  };
+
+  ['weight','cals','sleep'].forEach(k => { if(charts[k]) charts[k].destroy(); });
+
+  charts.weight = new Chart(document.getElementById('chart-weight'), {
+    type: 'line',
+    data: { labels, datasets: [{ data: sorted.map(e => e.weight), borderColor: '#c8f562', backgroundColor: 'rgba(200,245,98,0.06)', tension: 0.3, fill: true, spanGaps: true, pointRadius: 3, pointBackgroundColor: '#c8f562' }] },
+    options: commonOpts
+  });
+  charts.cals = new Chart(document.getElementById('chart-cals'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: sorted.map(e => e.cals), backgroundColor: 'rgba(92,168,255,0.5)', borderColor: '#5ca8ff', borderWidth: 1 }] },
+    options: commonOpts
+  });
+  charts.sleep = new Chart(document.getElementById('chart-sleep'), {
+    type: 'line',
+    data: { labels, datasets: [{ data: sorted.map(e => e.sleep), borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.06)', tension: 0.3, fill: true, spanGaps: true, pointRadius: 3, pointBackgroundColor: '#a78bfa' }] },
+    options: commonOpts
+  });
+}
+
+renderLog();
+const today = new Date().toLocaleDateString('en-GB');
+const todayEntry = entries.find(e => e.date === today);
+if (todayEntry) {
+  if (todayEntry.weight) document.getElementById('c-weight').textContent = todayEntry.weight;
+  if (todayEntry.cals) document.getElementById('c-cals').textContent = todayEntry.cals;
+  if (todayEntry.sleep) document.getElementById('c-sleep').textContent = todayEntry.sleep;
+}
+</script>
+</body>
+</html>
